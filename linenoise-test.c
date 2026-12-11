@@ -38,6 +38,8 @@ typedef struct {
 static emu_cell_t emu_screen[EMU_ROWS][EMU_COLS];
 static int emu_cursor_row = 0;
 static int emu_cursor_col = 0;
+static int emu_saved_cursor_row = 0;
+static int emu_saved_cursor_col = 0;
 static int emu_rows = EMU_ROWS;
 static int emu_cols = EMU_COLS;
 static int emu_after_zwj = 0;  /* Track if last char was ZWJ for grapheme clusters */
@@ -57,6 +59,8 @@ enum {
 static int parser_state = STATE_NORMAL;
 static char csi_buf[32];
 static int csi_len = 0;
+
+static void send_keys(const char *keys);
 
 /* Determine expected UTF-8 byte length from first byte. */
 static int utf8_byte_len(unsigned char c) {
@@ -191,6 +195,8 @@ static int csi_get_param(int def) {
 /* Handle a complete CSI sequence. */
 static void emu_handle_csi(char cmd) {
     int n = csi_get_param(1);
+    char buf[20]; /*  For terminal width reply */
+    int length;
 
     switch (cmd) {
     case 'A':  /* Cursor Up */
@@ -220,6 +226,20 @@ static void emu_handle_csi(char cmd) {
         if (csi_len == 0 || atoi(csi_buf) == 0) emu_clear_to_eol();
         break;
     case 'm':  /* SGR (colors/attributes) - ignore */
+        break;
+    case 'n': /* Send cursor position */
+        length = snprintf(buf, sizeof(buf),
+                          "\x1b[%d;%dR", emu_cursor_row, emu_cursor_col);
+        buf[length] = 0x00;
+        send_keys(buf);
+        break;
+    case 's': /* Save cursor position */
+        emu_saved_cursor_row = emu_cursor_row;
+        emu_saved_cursor_col = emu_cursor_col;
+        break;
+    case 'u': /* Restore cursor position */
+        emu_cursor_row = emu_saved_cursor_row;
+        emu_cursor_col = emu_saved_cursor_col;
         break;
     default:
         /* Unknown CSI sequence, ignore */
@@ -515,6 +535,7 @@ static int child_pid = -1;
 static int pipe_to_child[2];    /* We write, child reads (child's stdin) */
 static int pipe_from_child[2];  /* Child writes, we read (child's stdout) */
 static const char *current_test = "unknown";
+static const char *program_under_test = "./linenoise-example";
 
 /* Start the linenoise example program. */
 static int test_start(const char *test_name, const char *program) {
@@ -543,7 +564,7 @@ static int test_start(const char *test_name, const char *program) {
 
         dup2(pipe_to_child[0], STDIN_FILENO);
         dup2(pipe_from_child[1], STDOUT_FILENO);
-        dup2(pipe_from_child[1], STDERR_FILENO);
+        //dup2(pipe_from_child[1], STDERR_FILENO);
 
         close(pipe_to_child[0]);
         close(pipe_from_child[1]);
@@ -675,6 +696,10 @@ static void assert_screen_row(int row, const char *expected) {
         printf("\x1b[31m[FAIL]\x1b[0m Row %d:\n", row);
         printf("       Expected: \"%s\"\n", expected);
         printf("       Actual:   \"%s\"\n", actual);
+        fprintf(stderr, "%s: %s row:%d\n", __FUNCTION__, current_test, row);
+        fprintf(stderr, "       Expected: \"%s\"\n", expected);
+        fprintf(stderr, "       Actual:   \"%s\"\n", actual);
+
     }
     fflush(stdout);
 }
@@ -689,7 +714,10 @@ static void assert_cursor(int row, int col) {
         printf("\x1b[31m[FAIL]\x1b[0m Cursor position:\n");
         printf("       Expected: (%d, %d)\n", row, col);
         printf("       Actual:   (%d, %d)\n", emu_cursor_row, emu_cursor_col);
-    }
+        fprintf(stderr, "%s: %s\n", __FUNCTION__, current_test);
+        fprintf(stderr, "       Expected: (%d, %d)\n", row, col);
+        fprintf(stderr, "       Actual:   (%d, %d)\n", emu_cursor_row, emu_cursor_col);
+   }
     fflush(stdout);
 }
 
@@ -703,6 +731,9 @@ static void assert_row_contains(int row, const char *substr) {
         tests_failed++;
         printf("\x1b[31m[FAIL]\x1b[0m Row %d doesn't contain \"%s\"\n", row, substr);
         printf("       Actual: \"%s\"\n", actual);
+        fprintf(stderr, "%s: %s\n", __FUNCTION__, current_test);
+        fprintf(stderr, "       Row %d doesn't contain \"%s\"\n", row, substr);
+        fprintf(stderr, "       Actual: \"%s\"\n", actual);
     }
     fflush(stdout);
 }
@@ -744,7 +775,6 @@ static void assert_cell_width(int row, int col, int expected_width) {
 }
 
 /* ========================= Tests ========================= */
-char *program_under_test = "./linenoise-example";
 
 static void test_simple_typing(void) {
     if (test_start("Simple Typing", program_under_test) == -1) return;
