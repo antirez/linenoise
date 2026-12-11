@@ -744,9 +744,10 @@ static void assert_cell_width(int row, int col, int expected_width) {
 }
 
 /* ========================= Tests ========================= */
+char *program_under_test = "./linenoise-example";
 
 static void test_simple_typing(void) {
-    if (test_start("Simple Typing", "./linenoise-example") == -1) return;
+    if (test_start("Simple Typing", program_under_test) == -1) return;
 
     send_keys("hello");
     assert_row_contains(0, "hello");
@@ -759,7 +760,7 @@ static void test_simple_typing(void) {
 }
 
 static void test_cursor_movement(void) {
-    if (test_start("Cursor Movement", "./linenoise-example") == -1) return;
+    if (test_start("Cursor Movement", program_under_test) == -1) return;
 
     send_keys("abcdef");
     int prompt_len = strlen("hello> ");
@@ -784,7 +785,7 @@ static void test_cursor_movement(void) {
 }
 
 static void test_backspace_delete(void) {
-    if (test_start("Backspace and Delete", "./linenoise-example") == -1) return;
+    if (test_start("Backspace and Delete", program_under_test) == -1) return;
 
     send_keys("hello");
     int prompt_len = strlen("hello> ");
@@ -803,7 +804,7 @@ static void test_backspace_delete(void) {
 }
 
 static void test_utf8_typing(void) {
-    if (test_start("UTF-8 Typing", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Typing", program_under_test) == -1) return;
 
     /* Type some UTF-8 characters. */
     send_keys("caf\xc3\xa9");  /* "café" - é is 2 bytes */
@@ -813,7 +814,7 @@ static void test_utf8_typing(void) {
 }
 
 static void test_utf8_emoji(void) {
-    if (test_start("UTF-8 Emoji", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Emoji", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -829,7 +830,7 @@ static void test_utf8_emoji(void) {
 }
 
 static void test_utf8_cursor_over_emoji(void) {
-    if (test_start("UTF-8 Cursor Over Emoji", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Cursor Over Emoji", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -854,7 +855,7 @@ static void test_utf8_cursor_over_emoji(void) {
 }
 
 static void test_utf8_backspace_emoji(void) {
-    if (test_start("UTF-8 Backspace Emoji", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Backspace Emoji", program_under_test) == -1) return;
 
     /* Type: "x🎉y" then backspace should delete 'y', then emoji, then 'x'. */
     send_keys("x\xf0\x9f\x8e\x89" "y");
@@ -877,7 +878,7 @@ static void test_utf8_backspace_emoji(void) {
 }
 
 static void test_utf8_backspace_4byte_only(void) {
-    if (test_start("UTF-8 Backspace 4-byte Only", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Backspace 4-byte Only", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -900,7 +901,7 @@ static void test_utf8_backspace_4byte_only(void) {
 }
 
 static void test_utf8_grapheme_clusters(void) {
-    if (test_start("UTF-8 Grapheme Clusters", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Grapheme Clusters", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -966,7 +967,7 @@ static void test_utf8_grapheme_clusters(void) {
 }
 
 static void test_utf8_grapheme_cursor_movement(void) {
-    if (test_start("UTF-8 Grapheme Cursor Movement", "./linenoise-example") == -1) return;
+    if (test_start("UTF-8 Grapheme Cursor Movement", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -1004,7 +1005,7 @@ static void test_utf8_grapheme_cursor_movement(void) {
 }
 
 static void test_emulator_grapheme_storage(void) {
-    if (test_start("Emulator Grapheme Storage", "./linenoise-example") == -1) return;
+    if (test_start("Emulator Grapheme Storage", program_under_test) == -1) return;
     emu_debug = 1;  /* Enable debug output */
 
     int prompt_len = strlen("hello> ");
@@ -1041,7 +1042,7 @@ static void test_emulator_grapheme_storage(void) {
 }
 
 static void test_ctrl_w_delete_word(void) {
-    if (test_start("Ctrl-W Delete Word", "./linenoise-example") == -1) return;
+    if (test_start("Ctrl-W Delete Word", program_under_test) == -1) return;
 
     send_keys("hello world");
     send_keys(KEY_CTRL_W);  /* Delete "world" */
@@ -1055,7 +1056,7 @@ static void test_ctrl_w_delete_word(void) {
 }
 
 static void test_ctrl_u_delete_line(void) {
-    if (test_start("Ctrl-U Delete Line", "./linenoise-example") == -1) return;
+    if (test_start("Ctrl-U Delete Line", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");
 
@@ -1071,7 +1072,7 @@ static void test_ctrl_u_delete_line(void) {
 }
 
 static void test_horizontal_scroll(void) {
-    if (test_start("Horizontal Scroll", "./linenoise-example") == -1) return;
+    if (test_start("Horizontal Scroll", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");  /* 7 chars */
 
@@ -1107,7 +1108,7 @@ static void test_horizontal_scroll(void) {
 }
 
 static void test_horizontal_scroll_utf8(void) {
-    if (test_start("Horizontal Scroll UTF-8", "./linenoise-example") == -1) return;
+    if (test_start("Horizontal Scroll UTF-8", program_under_test) == -1) return;
 
     int prompt_len = strlen("hello> ");  /* 7 cols */
 
@@ -1241,7 +1242,7 @@ static void test_multiline_history(void) {
 }
 
 static void test_tab_no_completions(void) {
-    if (test_start("TAB With No Completions", "./linenoise-example") == -1) return;
+    if (test_start("TAB With No Completions", program_under_test) == -1) return;
 
     /* Type "foo" then TAB: no completions for "foo", TAB should be consumed. */
     send_keys("foo");
@@ -1284,7 +1285,7 @@ static void test_ansi_prompt_width(void) {
 
 /* Bracketed paste: short single-line content is inserted literally. */
 static void test_bracketed_paste_inline(void) {
-    if (test_start("Bracketed Paste Inline", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Inline", program_under_test) == -1) return;
 
     send_keys("\x1b[200~hi there\x1b[201~");
     assert_screen_row(0, "hello> hi there");
@@ -1296,7 +1297,7 @@ static void test_bracketed_paste_inline(void) {
 /* Bracketed paste: multiline content stays in the real buffer, but is
  * rendered as one folded placeholder. */
 static void test_bracketed_paste_fold(void) {
-    if (test_start("Bracketed Paste Fold", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Fold", program_under_test) == -1) return;
 
     int plen = strlen("hello> ");
     const char *placeholder = "[... 2 pasted lines ...]";
@@ -1315,7 +1316,7 @@ static void test_bracketed_paste_fold(void) {
 /* History remains caller-driven: the example adds the returned real text,
  * and recall folds it again from the newline-containing entry. */
 static void test_bracketed_paste_history_nav(void) {
-    if (test_start("Bracketed Paste in History", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste in History", program_under_test) == -1) return;
 
     int plen = strlen("hello> ");
     const char *placeholder = "[... 2 pasted lines ...]";
@@ -1337,7 +1338,7 @@ static void test_bracketed_paste_history_nav(void) {
 /* Recalled folded history must remain editable: new text typed after the
  * recalled paste is not part of the hidden fold. */
 static void test_bracketed_paste_history_edit(void) {
-    if (test_start("Bracketed Paste History Edit", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste History Edit", program_under_test) == -1) return;
 
     int plen = strlen("hello> ");
     const char *placeholder = "[... 2 pasted lines ...]";
@@ -1356,7 +1357,7 @@ static void test_bracketed_paste_history_edit(void) {
 
 /* Text around an active folded paste is rendered normally. */
 static void test_bracketed_paste_surround(void) {
-    if (test_start("Bracketed Paste Keeps Surround", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Keeps Surround", program_under_test) == -1) return;
 
     const char *placeholder = "[... 2 pasted lines ...]";
     char expected[128];
@@ -1372,7 +1373,7 @@ static void test_bracketed_paste_surround(void) {
 
 /* Multiple bracketed pastes are folded independently. */
 static void test_bracketed_paste_multiple(void) {
-    if (test_start("Bracketed Paste Multiple", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Multiple", program_under_test) == -1) return;
 
     const char *placeholder = "[... 2 pasted lines ...]";
     char expected[128];
@@ -1396,7 +1397,7 @@ static void test_bracketed_paste_multiple(void) {
 /* Completion previews temporarily replace the edit buffer. Active folds from
  * the real buffer must not affect rendering of the completion text. */
 static void test_bracketed_paste_completion(void) {
-    if (test_start("Bracketed Paste Completion", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Completion", program_under_test) == -1) return;
 
     send_keys("\x1b[200~h\nx\x1b[201~");
     assert_screen_row(0, "hello> [... 2 pasted lines ...]");
@@ -1409,7 +1410,7 @@ static void test_bracketed_paste_completion(void) {
 
 /* Ctrl-T should not transpose bytes across a folded paste range. */
 static void test_bracketed_paste_ctrl_t(void) {
-    if (test_start("Bracketed Paste Ctrl-T", "./linenoise-example") == -1) return;
+    if (test_start("Bracketed Paste Ctrl-T", program_under_test) == -1) return;
 
     int plen = strlen("hello> ");
     const char *placeholder = "[... 2 pasted lines ...]";
@@ -1434,6 +1435,9 @@ static void test_bracketed_paste_ctrl_t(void) {
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
+    if (argc >= 1) {
+        program_under_test = argv[1];
+    }
 
     printf("\x1b[2J\x1b[H");  /* Clear screen */
     printf("\x1b[1;35m");
