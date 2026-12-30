@@ -1668,14 +1668,13 @@ void linenoiseEditDeletePrevWord(struct linenoiseState *l) {
  * 4. Return control to the user, that will have to call linenoiseEditFeed()
  *    each time there is some data arriving in the standard input.
  *
- * The user can also call linenoiseEditHide() and linenoiseEditShow() if it
+ * The user can also call linenoiseHide() and linenoiseShow() if it
  * is required to show some input arriving asyncronously, without mixing
  * it with the currently edited line.
  *
- * When linenoiseEditFeed() returns non-NULL, the user finished with the
- * line editing session (pressed enter CTRL-D/C): in this case the caller
- * needs to call linenoiseEditStop() to put back the terminal in normal
- * mode. This will not destroy the buffer, as long as the linenoiseState
+ * When linenoiseEditFeed() returns anything other than linenoiseEditMore,
+ * the line editing session has ended: in this case the caller needs
+ * to call linenoiseEditStop() to put back the terminal in normal mode. This will not destroy the buffer, as long as the linenoiseState
  * is still valid in the context of the caller.
  *
  * The function returns 0 on success, or -1 if writing to standard output
