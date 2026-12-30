@@ -342,9 +342,9 @@ example using select(2) and the asynchronous API:
             exit(1);
         } else if (retval) {
             line = linenoiseEditFeed(&ls);
-            /* A NULL return means: line editing is continuing.
-             * Otherwise the user hit enter or stopped editing
-             * (CTRL+C/D). */
+            /* linenoiseEditMore means line editing is continuing.
+             * Otherwise the user finished editing or the input
+             * ended with an error or EOF. */
             if (line != linenoiseEditMore) break;
         } else {
             // Timeout occurred
