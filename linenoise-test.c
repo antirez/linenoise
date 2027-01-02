@@ -1431,6 +1431,18 @@ static void test_bracketed_paste_ctrl_t(void) {
 
 /* ========================= Main ========================= */
 
+static void test_prompt_wider_than_terminal(void) {
+    /* "hello> " is 7 columns wide: linenoise used to loop forever. */
+    if (test_start("Prompt Wider Than Terminal",
+                   "LINENOISE_COLS=7 ./linenoise-example") == -1) return;
+
+    /* Once the line is returned, the example prompts again. */
+    send_keys("abc" KEY_ENTER);
+    assert_row_contains(0, "hello> hello>");
+
+    test_end();
+}
+
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -1477,6 +1489,7 @@ int main(int argc, char **argv) {
     test_multiline_cursor_movement();
     test_multiline_utf8();
     test_multiline_history();
+    test_prompt_wider_than_terminal();
 
     /* Summary. */
     printf("\n\x1b[1;35m");

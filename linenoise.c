@@ -1245,7 +1245,7 @@ static void refreshSingleLine(struct linenoiseState *l, int flags) {
     /* Scroll the buffer horizontally if cursor is past the right edge.
      * We need to trim full UTF-8 characters from the left until the
      * cursor position fits within the terminal width. */
-    while (pwidth + poscol >= l->cols) {
+    while (len > 0 && pwidth + poscol >= l->cols) {
         size_t clen = utf8NextCharLen(buf, 0, len);
         int cwidth = utf8SingleCharWidth(buf, clen);
         buf += clen;
@@ -1256,7 +1256,7 @@ static void refreshSingleLine(struct linenoiseState *l, int flags) {
     }
 
     /* Trim from the right if the line still doesn't fit. */
-    while (pwidth + lencol > l->cols) {
+    while (len > 0 && pwidth + lencol > l->cols) {
         size_t clen = utf8PrevCharLen(buf, len);
         int cwidth = utf8SingleCharWidth(buf + len - clen, clen);
         len -= clen;
